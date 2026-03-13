@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Корочки.есть</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&family=Mulish:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0d0d0d; --card:#181818; --accent:#c8ff00; --accent2:#ff4d6d; --text:#f0f0f0; --muted:#888; --border:#2a2a2a; --radius:12px; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--bg); color:var(--text); font-family:'Mulish',sans-serif; min-height:100vh; }
+  .page { display:none; min-height:100vh; padding:40px 20px; animation:fadeIn 0.3s ease; }
+  .page.active { display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:none} }
+  .logo { font-family:'Unbounded',sans-serif; font-size:2.2rem; font-weight:900; color:var(--accent); margin-bottom:8px; }
+  .logo span { color:var(--accent2); }
+  .tagline { color:var(--muted); font-size:0.9rem; margin-bottom:36px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:36px; width:100%; max-width:440px; }
+  .card h2 { font-family:'Unbounded',sans-serif; font-size:1.2rem; margin-bottom:24px; color:var(--accent); }
+  .field { margin-bottom:16px; }
+  .field label { display:block; font-size:0.8rem; color:var(--muted); margin-bottom:6px; text-transform:uppercase; letter-spacing:1px; }
+  .field input, .field select, .field textarea { width:100%; background:#111; border:1px solid var(--border); border-radius:8px; padding:12px 14px; color:var(--text); font-family:'Mulish',sans-serif; font-size:0.95rem; transition:border-color 0.2s; }
+  .field input:focus, .field select:focus, .field textarea:focus { outline:none; border-color:var(--accent); }
+  .field textarea { resize:vertical; min-height:80px; }
+  .field select option { background:#222; }
+  .btn { width:100%; padding:14px; border:none; border-radius:8px; font-family:'Unbounded',sans-serif; font-size:0.85rem; cursor:pointer; transition:all 0.2s; margin-top:8px; }
+  .btn-primary { background:var(--accent); color:#000; }
+  .btn-primary:hover { background:#b8ef00; }
+  .btn-outline { background:transparent; border:1px solid var(--border); color:var(--text); }
+  .btn-outline:hover { border-color:var(--accent); color:var(--accent); }
+  .btn-sm { width:auto; padding:8px 16px; font-size:0.75rem; margin-top:0; }
+  .link { color:var(--accent); cursor:pointer; font-size:0.85rem; text-align:center; margin-top:16px; display:block; }
+  .link:hover { text-decoration:underline; }
+  .error { color:var(--accent2); font-size:0.82rem; margin-top:8px; display:none; }
+  .error.show { display:block; }
+  .navbar { position:fixed; top:0; left:0; right:0; background:rgba(13,13,13,0.95); backdrop-filter:blur(10px); border-bottom:1px solid var(--border); padding:14px 24px; display:none; align-items:center; justify-content:space-between; z-index:100; }
+  .navbar.active { display:flex; }
+  .nav-logo { font-family:'Unbounded',sans-serif; font-size:1rem; color:var(--accent); }
+  .nav-links { display:flex; gap:8px; align-items:center; }
+  .nav-btn { background:transparent; border:1px solid var(--border); color:var(--text); padding:8px 14px; border-radius:6px; cursor:pointer; font-family:'Mulish',sans-serif; font-size:0.85rem; transition:all 0.2s; }
+  .nav-btn:hover { border-color:var(--accent); color:var(--accent); }
+  .nav-btn.active-nav { background:var(--accent); color:#000; border-color:var(--accent); font-weight:700; }
+  .dash-page { padding-top:80px; }
+  .dash-page .inner { max-width:800px; width:100%; }
+  .section-title { font-family:'Unbounded',sans-serif; font-size:1.1rem; color:var(--accent); margin-bottom:20px; }
+  .table-wrap { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-size:0.88rem; }
+  th { background:#111; color:var(--muted); text-transform:uppercase; font-size:0.75rem; letter-spacing:1px; padding:10px 14px; text-align:left; border-bottom:1px solid var(--border); }
+  td { padding:12px 14px; border-bottom:1px solid var(--border); vertical-align:middle; }
+  tr:hover td { background:#1f1f1f; }
+  .badge { display:inline-block; padding:4px 10px; border-radius:20px; font-size:0.75rem; font-weight:600; }
+  .badge-new { background:#1a2a00; color:var(--accent); }
+  .badge-learning { background:#1a1a3a; color:#7b9fff; }
+  .badge-done { background:#2a1a1a; color:var(--accent2); }
+  .app-card { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:20px; margin-bottom:14px; }
+  .app-card h3 { font-family:'Unbounded',sans-serif; font-size:0.95rem; margin-bottom:8px; }
+  .app-card p { font-size:0.85rem; color:var(--muted); margin-bottom:4px; }
+  .app-card .actions { margin-top:14px; display:flex; gap:8px; flex-wrap:wrap; }
+  .review-form { margin-top:12px; display:none; }
+  .review-form.open { display:block; }
+  .status-select { background:#111; border:1px solid var(--border); color:var(--text); padding:6px 10px; border-radius:6px; font-size:0.82rem; cursor:pointer; }
+  .empty { text-align:center; padding:40px; color:var(--muted); }
+  .empty span { font-size:2.5rem; display:block; margin-bottom:12px; }
+  .hint { background:#1a2a00; border:1px solid #3a5a00; border-radius:8px; padding:12px 16px; margin-bottom:20px; font-size:0.85rem; color:#aaa; }
+  .hint b { color:var(--accent); }
+</style>
+</head>
+<body>
+
+<nav class="navbar" id="navbar">
+  <div class="nav-logo">Корочки<span style="color:var(--accent2)">.</span>есть</div>
+  <div class="nav-links" id="navLinks"></div>
+</nav>
+
+<!-- ВХОД -->
+<div class="page active" id="pageLogin">
+  <div class="logo">Корочки<span>.есть</span></div>
+  <div class="tagline">Портал дополнительного профессионального образования</div>
+  <div class="card">
+    <h2>Вход в систему</h2>
+    <div class="hint">Введи логин: <b>Admin</b> или <b>ivan123</b> или <b>maria99</b> — пароль не нужен</div>
+    <div class="field"><label>Логин</label><input type="text" id="loginInput" placeholder="Введите логин"></div>
+    <div class="error" id="loginError">Пользователь не найден</div>
+    <button class="btn btn-primary" onclick="doLogin()">Войти</button>
+    <span class="link" onclick="showPage('pageRegister')">Ещё не зарегистрированы? Регистрация</span>
+  </div>
+</div>
+
+<!-- РЕГИСТРАЦИЯ -->
+<div class="page" id="pageRegister">
+  <div class="logo">Корочки<span>.есть</span></div>
+  <div class="tagline">Создайте аккаунт</div>
+  <div class="card">
+    <h2>Регистрация</h2>
+    <div class="field"><label>Логин (латиница и цифры, мин. 6 символов)</label><input type="text" id="regLogin" placeholder="mylogin123"></div>
+    <div class="field"><label>Пароль (мин. 8 символов)</label><input type="password" id="regPassword" placeholder="••••••••"></div>
+    <div class="field"><label>ФИО</label><input type="text" id="regFio" placeholder="Иванов Иван Иванович"></div>
+    <div class="field"><label>Телефон</label><input type="text" id="regPhone" placeholder="8(XXX)XXX-XX-XX"></div>
+    <div class="field"><label>Email</label><input type="email" id="regEmail" placeholder="mail@example.ru"></div>
+    <div class="error" id="regError"></div>
+    <button class="btn btn-primary" onclick="doRegister()">Создать пользователя</button>
+    <span class="link" onclick="showPage('pageLogin')">Уже есть аккаунт? Войти</span>
+  </div>
+</div>
+
+<!-- МОИ ЗАЯВКИ -->
+<div class="page dash-page" id="pageApps">
+  <div class="inner">
+    <div class="section-title">Мои заявки</div>
+    <div id="appsList"></div>
+    <button class="btn btn-primary" style="max-width:260px;margin-top:10px" onclick="showPage('pageNewApp')">+ Новая заявка</button>
+  </div>
+</div>
+
+<!-- НОВАЯ ЗАЯВКА -->
+<div class="page dash-page" id="pageNewApp">
+  <div class="inner">
+    <div class="card" style="max-width:500px">
+      <h2>Новая заявка</h2>
+      <div class="field"><label>Название курса</label><input type="text" id="appCourse" placeholder="Введите название курса"></div>
+      <div class="field"><label>Желаемая дата начала</label><input type="date" id="appDate"></div>
+      <div class="field">
+        <label>Способ оплаты</label>
+        <select id="appPayment">
+          <option value="cash">Наличными</option>
+          <option value="transfer">Переводом по номеру телефона</option>
+        </select>
+      </div>
+      <div class="error" id="appError">Заполните все поля</div>
+      <button class="btn btn-primary" onclick="submitApp()">Отправить</button>
+      <button class="btn btn-outline" onclick="showPage('pageApps')" style="margin-top:8px">Назад</button>
+    </div>
+  </div>
+</div>
+
+<!-- АДМИН -->
+<div class="page dash-page" id="pageAdmin">
+  <div class="inner">
+    <div class="section-title">Панель администратора — все заявки</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Пользователь</th><th>Курс</th><th>Дата</th><th>Оплата</th><th>Статус</th></tr></thead>
+        <tbody id="adminTable"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+var users = [
+  { id:1, login:'Admin', password:'KorokNET', fio:'Администратор', phone:'8(000)000-00-00', email:'admin@korokki.ru', role:'admin' },
+  { id:2, login:'ivan123', password:'pass12345', fio:'Иванов Иван Иванович', phone:'8(999)123-45-67', email:'ivan@mail.ru', role:'user' },
+  { id:3, login:'maria99', password:'pass12345', fio:'Петрова Мария Сергеевна', phone:'8(912)234-56-78', email:'maria@mail.ru', role:'user' },
+  { id:4, login:'alex007', password:'pass12345', fio:'Сидоров Алексей Петрович', phone:'8(921)345-67-89', email:'alex@mail.ru', role:'user' },
+  { id:5, login:'olga55', password:'pass12345', fio:'Козлова Ольга Дмитриевна', phone:'8(903)456-78-90', email:'olga@mail.ru', role:'user' }
+];
+
+var applications = [
+  { id:1, userId:2, course:'Python для начинающих', date:'2024-02-01', payment:'cash', status:'Новая', review:'' },
+  { id:2, userId:2, course:'Веб-разработка', date:'2024-04-01', payment:'transfer', status:'Идет обучение', review:'' },
+  { id:3, userId:3, course:'1С Бухгалтерия', date:'2024-03-15', payment:'cash', status:'Обучение завершено', review:'Отличный курс!' },
+  { id:4, userId:4, course:'Excel продвинутый', date:'2024-05-01', payment:'transfer', status:'Новая', review:'' },
+  { id:5, userId:5, course:'Графический дизайн', date:'2024-03-01', payment:'cash', status:'Обучение завершено', review:'Очень полезно!' }
+];
+
+var currentUser = null;
+var appIdCounter = 6;
+
+function showPage(id) {
+  var pages = document.querySelectorAll('.page');
+  for (var i = 0; i < pages.length; i++) pages[i].classList.remove('active');
+  document.getElementById(id).classList.add('active');
+  updateNavbar(id);
+  if (id === 'pageApps') renderApps();
+  if (id === 'pageAdmin') renderAdmin();
+}
+
+function updateNavbar(pageId) {
+  var navbar = document.getElementById('navbar');
+  var navLinks = document.getElementById('navLinks');
+  if (pageId === 'pageLogin' || pageId === 'pageRegister') { navbar.classList.remove('active'); return; }
+  navbar.classList.add('active');
+  if (currentUser && currentUser.role === 'admin') {
+    navLinks.innerHTML = '<button class="nav-btn active-nav">Все заявки</button><button class="nav-btn" onclick="doLogout()">Выйти</button>';
+  } else {
+    navLinks.innerHTML = '<button class="nav-btn" onclick="showPage(\'pageApps\')">Мои заявки</button><button class="nav-btn" onclick="showPage(\'pageNewApp\')">Новая заявка</button><button class="nav-btn" onclick="doLogout()">Выйти</button>';
+  }
+}
+
+function doLogin() {
+  var login = document.getElementById('loginInput').value.trim();
+  var err = document.getElementById('loginError');
+  if (!login) { err.classList.add('show'); return; }
+  var user = null;
+  for (var i = 0; i < users.length; i++) {
+    if (users[i].login === login) { user = users[i]; break; }
+  }
+  if (!user) { err.classList.add('show'); return; }
+  err.classList.remove('show');
+  currentUser = user;
+  if (user.role === 'admin') showPage('pageAdmin');
+  else showPage('pageApps');
+}
+
+function doLogout() {
+  currentUser = null;
+  document.getElementById('loginInput').value = '';
+  showPage('pageLogin');
+}
+
+function doRegister() {
+  var login = document.getElementById('regLogin').value.trim();
+  var pass = document.getElementById('regPassword').value;
+  var fio = document.getElementById('regFio').value.trim();
+  var phone = document.getElementById('regPhone').value.trim();
+  var email = document.getElementById('regEmail').value.trim();
+  var err = document.getElementById('regError');
+  if (!/^[a-zA-Z0-9]{6,}$/.test(login)) { err.textContent='Логин: только латиница и цифры, мин. 6 символов'; err.classList.add('show'); return; }
+  if (pass.length < 8) { err.textContent='Пароль: минимум 8 символов'; err.classList.add('show'); return; }
+  if (!fio) { err.textContent='Введите ФИО'; err.classList.add('show'); return; }
+  if (!/^8\(\d{3}\)\d{3}-\d{2}-\d{2}$/.test(phone)) { err.textContent='Телефон: формат 8(XXX)XXX-XX-XX'; err.classList.add('show'); return; }
+  if (!email.includes('@')) { err.textContent='Введите корректный email'; err.classList.add('show'); return; }
+  for (var i = 0; i < users.length; i++) {
+    if (users[i].login === login) { err.textContent='Этот логин уже занят'; err.classList.add('show'); return; }
+  }
+  err.classList.remove('show');
+  var newUser = { id: users.length+1, login:login, password:pass, fio:fio, phone:phone, email:email, role:'user' };
+  users.push(newUser);
+  currentUser = newUser;
+  showPage('pageApps');
+}
+
+function renderApps() {
+  var list = document.getElementById('appsList');
+  var myApps = [];
+  for (var i = 0; i < applications.length; i++) {
+    if (applications[i].userId === currentUser.id) myApps.push(applications[i]);
+  }
+  if (myApps.length === 0) { list.innerHTML = '<div class="empty"><span>📋</span>У вас пока нет заявок</div>'; return; }
+  var html = '';
+  for (var i = 0; i < myApps.length; i++) {
+    var a = myApps[i];
+    var payLabel = a.payment === 'cash' ? 'Наличными' : 'Переводом';
+    var badgeClass = a.status === 'Новая' ? 'badge-new' : a.status === 'Идет обучение' ? 'badge-learning' : 'badge-done';
+    var canReview = a.status === 'Обучение завершено' && !a.review;
+    html += '<div class="app-card">';
+    html += '<h3>' + a.course + '</h3>';
+    html += '<p>📅 Дата начала: ' + a.date + '</p>';
+    html += '<p>💳 Оплата: ' + payLabel + '</p>';
+    html += '<p>Статус: <span class="badge ' + badgeClass + '">' + a.status + '</span></p>';
+    if (a.review) html += '<p style="margin-top:10px;color:#aaa;font-style:italic">💬 ' + a.review + '</p>';
+    if (canReview) {
+      html += '<div class="actions"><button class="btn btn-outline btn-sm" onclick="toggleReview(' + a.id + ')">Оставить отзыв</button></div>';
+      html += '<div class="review-form" id="reviewForm' + a.id + '">';
+      html += '<div class="field" style="margin-top:12px"><textarea id="reviewText' + a.id + '" placeholder="Напишите отзыв..."></textarea></div>';
+      html += '<button class="btn btn-primary btn-sm" onclick="submitReview(' + a.id + ')">Отправить</button>';
+      html += '</div>';
+    }
+    html += '</div>';
+  }
+  list.innerHTML = html;
+}
+
+function toggleReview(id) {
+  var form = document.getElementById('reviewForm' + id);
+  form.classList.toggle('open');
+}
+
+function submitReview(id) {
+  var text = document.getElementById('reviewText' + id).value.trim();
+  if (!text) return;
+  for (var i = 0; i < applications.length; i++) {
+    if (applications[i].id === id) { applications[i].review = text; break; }
+  }
+  renderApps();
+}
+
+function submitApp() {
+  var course = document.getElementById('appCourse').value.trim();
+  var date = document.getElementById('appDate').value;
+  var payment = document.getElementById('appPayment').value;
+  var err = document.getElementById('appError');
+  if (!course || !date) { err.classList.add('show'); return; }
+  err.classList.remove('show');
+  applications.push({ id: appIdCounter++, userId: currentUser.id, course:course, date:date, payment:payment, status:'Новая', review:'' });
+  document.getElementById('appCourse').value = '';
+  document.getElementById('appDate').value = '';
+  showPage('pageApps');
+}
+
+function renderAdmin() {
+  var tbody = document.getElementById('adminTable');
+  var html = '';
+  for (var i = 0; i < applications.length; i++) {
+    var a = applications[i];
+    var user = null;
+    for (var j = 0; j < users.length; j++) { if (users[j].id === a.userId) { user = users[j]; break; } }
+    var payLabel = a.payment === 'cash' ? 'Наличными' : 'Переводом';
+    html += '<tr>';
+    html += '<td>' + a.id + '</td>';
+    html += '<td>' + (user ? user.fio : '—') + '</td>';
+    html += '<td>' + a.course + '</td>';
+    html += '<td>' + a.date + '</td>';
+    html += '<td>' + payLabel + '</td>';
+    html += '<td><select class="status-select" onchange="changeStatus(' + a.id + ', this.value)">';
+    html += '<option' + (a.status==='Новая'?' selected':'') + '>Новая</option>';
+    html += '<option' + (a.status==='Идет обучение'?' selected':'') + '>Идет обучение</option>';
+    html += '<option' + (a.status==='Обучение завершено'?' selected':'') + '>Обучение завершено</option>';
+    html += '</select></td></tr>';
+  }
+  tbody.innerHTML = html;
+}
+
+function changeStatus(id, status) {
+  for (var i = 0; i < applications.length; i++) {
+    if (applications[i].id === id) { applications[i].status = status; break; }
+  }
+}
+
+document.getElementById('loginInput').addEventListener('keydown', function(e) { if(e.key==='Enter') doLogin(); });
+</script>
+</body>
+</html>
